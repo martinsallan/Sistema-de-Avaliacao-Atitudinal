@@ -7,9 +7,9 @@ type StudentCardProps = {
 };
 
 const rotulosSituacao: Record<SituacaoEstudante, string> = {
-  ativo: 'Ativo',
-  inativo: 'Inativo',
-  transferido: 'Transferido',
+  active: 'Ativo',
+  inactive: 'Inativo',
+  transferred: 'Transferido',
 };
 
 export function CartaoEstudante({ estudante }: StudentCardProps) {

@@ -12,7 +12,7 @@ export type Usuario = RegistroIdentificado & {
   email: string;
 };
 
-export type SituacaoEstudante = 'ativo' | 'inativo' | 'transferido';
+export type SituacaoEstudante = 'active' | 'inactive' | 'transferred';
 
 export type Estudante = Usuario & {
   turmaId: UUID;

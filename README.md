@@ -57,7 +57,7 @@ O domínio também exporta `Student` como alias de `Estudante` e define `ActionR
 
 ### Dados fictícios
 
-Os 15 registros simulam três turmas e incluem estudantes ativos, inativos e transferidos para exercitar as situações exibidas na listagem.
+Os 15 registros simulam três turmas e cobrem as situações `active`, `inactive` e `transferred`, conforme o enunciado e o DER. Na listagem, os rótulos exibidos são Ativo, Inativo e Transferido.
 
 ### Consultas simuladas
 

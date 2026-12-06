@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm run typecheck && next build",
     "start": "next start",
+    "typecheck": "next typegen && node ./node_modules/typescript-native/bin/tsc --noEmit",
     "lint": "eslint",
     "format": "prettier --write src/app \"*.{json,mjs,ts}\"",
     "format:check": "prettier --check src/app \"*.{json,mjs,ts}\""
@@ -26,6 +27,7 @@
     "prettier": "^3.0.0",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-native": "npm:typescript@7.0.2"
   }
 }

@@ -1,0 +1,31 @@
+{
+  "name": "sistema-de-avaliacao-atitudinal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "format": "prettier --write src/app \"*.{json,mjs,ts}\"",
+    "format:check": "prettier --check src/app \"*.{json,mjs,ts}\""
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "^10.0.0",
+    "prettier": "^3.0.0",
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

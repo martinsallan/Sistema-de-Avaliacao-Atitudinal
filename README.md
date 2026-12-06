@@ -51,6 +51,8 @@ O modelo relacional foi desenhado para PostgreSQL e usa UUIDs como chaves primá
 
 `Estudante` reúne os dados de usuário e de matrícula e usa `turmaId` para representar o vínculo com a turma. Os tipos restringem as situações possíveis do estudante e permitem que o contexto de uma observação seja registrado quando houver informação adicional.
 
+O domínio também exporta `Student` como alias de `Estudante` e define `ActionResult<T>` para representar sucesso com dados ou falha com código, mensagem e mensagens opcionais por campo.
+
 ## Dados e interface
 
 ### Dados fictícios

@@ -20,6 +20,8 @@ export type Estudante = Usuario & {
   situacao: SituacaoEstudante;
 };
 
+export type Student = Estudante;
+
 export type Professor = Usuario;
 export type Responsavel = Usuario;
 export type Coordenador = Usuario;
@@ -86,6 +88,17 @@ export type ProfessorTurma = RegistroIdentificado & {
   professorId: UUID;
   turmaId: UUID;
 };
+
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | {
+      ok: false;
+      error: {
+        code: string;
+        message: string;
+        fields?: Record<string, string[]>;
+      };
+    };
 
 export type ResultadoAcao<T> =
   | { sucesso: true; dados: T }

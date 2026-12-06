@@ -87,7 +87,7 @@ A interface cobre a consulta de estudantes fictícios. As observações, autoava
 ├── next.config.ts                       # Configuração do Next.js
 ├── package.json                         # Dependências e comandos npm
 ├── package-lock.json                    # Versões e integridade das dependências
-├── postcss.config.mjs                    # Integração do Tailwind CSS
+├── postcss.config.mjs                   # Integração do Tailwind CSS
 ├── tsconfig.json                        # Configuração TypeScript em modo estrito
 ├── public/
 │   ├── uml.png                          # Diagrama de classes

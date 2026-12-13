@@ -96,6 +96,14 @@ O componente `CartaoEstudante` recebe um estudante por props tipadas. Ele concen
 
 A listagem consulta o banco no servidor e usa o ID do estudante como chave estável. O App Router exibe os estados de carregamento e erro. A lista vazia tem uma mensagem própria. O detalhe consulta o estudante pelo ID, exibe os dados em uma lista de descrição e usa a página 404 personalizada quando o registro não existe.
 
+### Design e acessibilidade
+
+A interface usa um tema claro único para manter uma paleta consistente nesta etapa de consulta. O verde destaca a navegação e o estado ativo, o âmbar identifica transferências e os neutros dão suporte ao texto e às superfícies. As situações aparecem com rótulos, além da cor. Links, botões e campos têm um contorno de foco visível para navegação por teclado.
+
+Os tokens de cor, tipografia, espaçamento e raio ficam em `src/app/globals.css`. O utilitário `cn()` combina classes e os componentes `Button` e `TextField` usam variantes tipadas de aparência e tamanho. O campo de texto está disponível para telas futuras de entrada de dados.
+
+Em telas pequenas, a lista e os detalhes usam uma coluna. A partir de `sm` (640 px), o espaçamento e a tipografia ganham mais espaço. Em `md` (768 px), a lista e os detalhes passam a duas colunas. Em `lg` (1024 px), a lista passa a três colunas e as margens laterais aumentam.
+
 ## Escopo atual
 
 A interface cobre a consulta de estudantes fictícios gravados no Supabase. As observações, autoavaliações, devolutivas e intervenções estão representadas no modelo de domínio. O cadastro de registros e a autenticação ficam para etapas futuras.

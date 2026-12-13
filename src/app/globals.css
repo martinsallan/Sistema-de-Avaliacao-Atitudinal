@@ -1,127 +1,58 @@
 @import "tailwindcss" source("..");
 
-* {
-  box-sizing: border-box;
+:root {
+  color-scheme: light;
+  --page: #f4f6f3;
+  --surface: #ffffff;
+  --ink: #182d27;
+  --muted: #465c54;
+  --line: #cbd8d1;
+  --control-line: #748d81;
+  --accent: #145544;
+  --accent-hover: #0d4134;
+  --on-accent: #ffffff;
+  --soft-accent: #e7f2eb;
+  --warning: #684506;
+  --soft-warning: #fff1d4;
+  --danger: #8b2828;
+  --soft-danger: #faeae8;
+  --focus: #6d3a8b;
+  --space-unit: 0.25rem;
+  --card-corner: 1rem;
+  --control-corner: 0.5rem;
+  --content-width: 72rem;
+  --ui-font: system-ui, sans-serif;
 }
 
-body {
-  margin: 0;
-  background: #f5f7f6;
-  color: #182c27;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-soft-accent: var(--soft-accent);
+  --color-warning: var(--warning);
+  --color-soft-warning: var(--soft-warning);
+  --color-danger: var(--danger);
+  --color-soft-danger: var(--soft-danger);
+  --color-focus: var(--focus);
+  --spacing: var(--space-unit);
+  --container-content: var(--content-width);
+  --radius-card: var(--card-corner);
+  --radius-control: var(--control-corner);
+  --font-sans: var(--ui-font);
 }
 
-main {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 4vw, 3rem);
-}
-
-h1 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-}
-
-[role="status"],
-[role="alert"] {
-  margin: 0;
-}
-
-[role="alert"] {
-  color: #a12623;
-}
-
-.student-list {
-  @apply grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-main a {
-  text-underline-offset: 0.2em;
-  text-decoration: underline;
-}
-
-main :is(a, button):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-
-main button {
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid currentColor;
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-
-.students-header {
-  margin-bottom: 1.5rem;
-  font-weight: 600;
-}
-
-.students-back {
-  margin: 0 0 1rem;
-}
-
-.student-list .student-card {
-  display: block;
-  height: 100%;
-  padding: 1.25rem;
-  border: 1px solid #cdd8d3;
-  border-radius: 0.5rem;
-  background: #fff;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.student-card:hover h2 {
-  text-decoration: underline;
-}
-
-.student-list h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.student-list dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.75rem;
-  margin: 0.75rem 0 0;
-}
-
-.student-list dt,
-.student-details dt {
-  font-weight: 600;
-}
-
-.student-list dd,
-.student-details dd {
-  margin: 0;
-}
-
-.student-details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  overflow-wrap: anywhere;
-}
-
-.student-details dd + dt {
-  margin-top: 0.75rem;
-}
-
-@media (min-width: 40rem) {
-  .student-details {
-    grid-template-columns: max-content minmax(0, 1fr);
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
   }
 
-  .student-details dd + dt {
-    margin-top: 0;
+  :is(a, button, input):focus-visible {
+    @apply outline-2 outline-offset-4 outline-focus;
   }
 }

@@ -1,31 +1,25 @@
-'use client';
-
-import type { Estudante, SituacaoEstudante } from '../../types/domain';
+import Link from 'next/link';
+import { rotulosSituacao } from '@/lib/student-status';
+import type { Estudante } from '@/types/domain';
 
 type StudentCardProps = {
   estudante: Estudante;
 };
 
-const rotulosSituacao: Record<SituacaoEstudante, string> = {
-  active: 'Ativo',
-  inactive: 'Inativo',
-  transferred: 'Transferido',
-};
-
 export function CartaoEstudante({ estudante }: StudentCardProps) {
   return (
-    <article aria-label={`Estudante: ${estudante.nome}`}>
-      <header>
+    <Link className="student-card" href={`/students/${estudante.id}`}>
+      <article>
         <h2>{estudante.nome}</h2>
-      </header>
 
-      <dl>
-        <dt>Matrícula</dt>
-        <dd>{estudante.matricula}</dd>
-        <dt>Situação</dt>
-        <dd>{rotulosSituacao[estudante.situacao]}</dd>
-      </dl>
-    </article>
+        <dl>
+          <dt>Matrícula</dt>
+          <dd>{estudante.matricula}</dd>
+          <dt>Situação</dt>
+          <dd>{rotulosSituacao[estudante.situacao]}</dd>
+        </dl>
+      </article>
+    </Link>
   );
 }
 

@@ -2,7 +2,7 @@
 
 Aplicação web voltada à avaliação formativa no Ensino Básico. O modelo organiza o acompanhamento de cada estudante por turma e reúne observações sobre atitudes, autoavaliações, devolutivas e intervenções pedagógicas.
 
-A página `/lab/students` exibe 15 estudantes fictícios em cartões com nome, matrícula e situação. A listagem usa dados locais e pode ser executada sem configurar um banco de dados ou uma conta.
+A página `/students` consulta o Supabase e exibe 15 estudantes fictícios em cartões com nome, matrícula e situação. Cada cartão abre o registro completo do estudante.
 
 ## Integrantes
 
@@ -13,14 +13,35 @@ A página `/lab/students` exibe 15 estudantes fictícios em cartões com nome, m
 
 ## Como executar
 
-O ambiente de referência usa **Node.js 24.19.0** e **npm 11.17.0**. Na raiz do repositório, instale as dependências e inicie o servidor de desenvolvimento.
+O ambiente de referência usa **Node.js 24.19.0** e **npm 11.17.0**. Instale as dependências e copie o arquivo de exemplo.
 
 ```sh
 npm install
-npm run dev
+cp .env.example .env.local
 ```
 
-Abra [a listagem de estudantes](http://localhost:3000/lab/students). A página inicial também direciona para essa rota. Em uma cópia limpa do repositório, `npm ci` instala as versões registradas no arquivo de lock.
+Defina `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em `.env.local`. Use a URL e a chave publicável do ambiente escolhido. Para o Supabase local, obtenha os valores na saída de `npx supabase status`. Para o remoto, consulte o painel do projeto. Use apenas a chave publicável nessas variáveis.
+
+Rode `npm run dev` e abra [a listagem de estudantes](http://localhost:3000/students). A página inicial e o endereço anterior `/lab/students` direcionam para essa rota. Em uma cópia limpa do repositório, `npm ci` instala as versões registradas no arquivo de lock.
+
+### Banco local
+
+Com o Docker em execução e as dependências instaladas, inicie o Supabase e aplique a migração e o seed. O reset recria o banco Supabase local deste projeto.
+
+```sh
+npx supabase start
+npx supabase db reset --local
+```
+
+No [Supabase Studio](http://localhost:54323), a tabela `public.students` deve conter 15 registros fictícios, sendo 11 ativos, 2 inativos e 2 transferidos.
+
+Após alterar o esquema, rode `npm run types` com o Supabase local em execução para atualizar `src/types/database.types.ts`.
+
+### Banco remoto
+
+O projeto didático está na organização `Avaliação Atitudinal`, na região de São Paulo. A migração inicial e o seed estão aplicados no projeto de referência `vfdvsegpkhiviikfuzgf`. [Abrir o projeto no painel do Supabase](https://supabase.com/dashboard/project/vfdvsegpkhiviikfuzgf)
+
+Para preparar o projeto didático da equipe, autentique a CLI com `npx supabase login`, vincule o projeto com `npx supabase link --project-ref <referência>` e confira as migrações pendentes com `npx supabase db push --dry-run --remote`. Aplique a migração com `npx supabase db push --remote` e execute o conteúdo de `supabase/seed.sql` no SQL Editor do projeto didático.
 
 ### Verificações locais
 
@@ -47,6 +68,10 @@ O modelo relacional foi desenhado para PostgreSQL e usa UUIDs como chaves primá
 
 ![Diagrama entidade-relacionamento do Sistema de Avaliação Atitudinal](public/der.png)
 
+Para este marco, a migração cria `students` com os campos de matrícula e os dados de identificação que o DER atribui a `usuarios`. O campo `classroom_id` mantém o UUID da turma. A chave estrangeira fica para a migração da tabela de turmas. Matrícula e e-mail são únicos. O nome deve ter entre 1 e 150 caracteres após remover os espaços das extremidades. O `CHECK` de status preserva os três valores do domínio.
+
+O banco desta etapa contém dados fictícios, com leitura pública, sem autenticação na aplicação e sem RLS. Os papéis `anon` e `authenticated` recebem apenas permissão de leitura em `students`.
+
 ### Tipos TypeScript
 
 `Estudante` reúne os dados de usuário e de matrícula e usa `turmaId` para representar o vínculo com a turma. Os tipos restringem as situações possíveis do estudante e permitem que o contexto de uma observação seja registrado quando houver informação adicional.
@@ -59,9 +84,9 @@ O domínio também exporta `Student` como alias de `Estudante` e define `ActionR
 
 Os 15 registros simulam três turmas e cobrem as situações `active`, `inactive` e `transferred`, conforme o enunciado e o DER. Na listagem, os rótulos exibidos são Ativo, Inativo e Transferido.
 
-### Consultas simuladas
+### Consultas no Supabase
 
-A listagem devolve uma cópia do array e a busca por ID devolve o estudante correspondente ou `null`. As consultas têm uma latência simulada de 750 ms para que o carregamento possa ser observado na interface.
+O cliente de servidor lê os cookies da requisição e usa a chave publicável para consultar `public.students`. A listagem ordena os registros pela matrícula. A busca por ID devolve o estudante correspondente ou `null` quando o identificador é inválido ou não existe. As duas consultas convertem os campos do banco para o tipo `Estudante`. O arquivo de dados fictícios documenta a origem do seed.
 
 ### Cartão de estudante
 
@@ -69,17 +94,18 @@ O componente `CartaoEstudante` recebe um estudante por props tipadas. Ele concen
 
 ### Página de estudantes
 
-A página concentra a consulta e usa o ID do estudante como chave estável na lista. Ela trata carregamento, erro, lista vazia e sucesso, com mensagens de status e alerta para tecnologias assistivas.
+A listagem consulta o banco no servidor e usa o ID do estudante como chave estável. O App Router exibe os estados de carregamento e erro. A lista vazia tem uma mensagem própria. O detalhe consulta o estudante pelo ID, exibe os dados em uma lista de descrição e usa a página 404 personalizada quando o registro não existe.
 
 ## Escopo atual
 
-A interface cobre a consulta de estudantes fictícios. As observações, autoavaliações, devolutivas e intervenções estão representadas no modelo de domínio. O cadastro de registros, a autenticação e a persistência em banco de dados ficam para etapas futuras.
+A interface cobre a consulta de estudantes fictícios gravados no Supabase. As observações, autoavaliações, devolutivas e intervenções estão representadas no modelo de domínio. O cadastro de registros e a autenticação ficam para etapas futuras.
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── .gitignore                           # Arquivos locais e gerados ignorados pelo Git
+├── .env.example                         # URL e chave publicável do Supabase
 ├── .prettierignore                      # Arquivos excluídos da formatação
 ├── .prettierrc                          # Regras de formatação
 ├── README.md                            # Visão geral e instruções de execução
@@ -92,21 +118,41 @@ A interface cobre a consulta de estudantes fictícios. As observações, autoava
 ├── public/
 │   ├── uml.png                          # Diagrama de classes
 │   └── der.png                          # Diagrama entidade-relacionamento
+├── supabase/
+│   ├── config.jsonc                     # Configuração local do Supabase
+│   ├── migrations/                      # Migração inicial da tabela students
+│   └── seed.sql                          # Os mesmos 15 estudantes dos dados fictícios
 └── src/
     ├── app/
     │   ├── globals.css                  # Estilos da aplicação
     │   ├── layout.tsx                   # Layout principal
-    │   ├── page.tsx                     # Entrada da aplicação
-    │   └── lab/students/page.tsx        # Listagem de estudantes
+    │   ├── page.tsx                     # Redirecionamento para /students
+    │   ├── not-found.tsx                # Página 404 personalizada
+    │   ├── lab/students/page.tsx        # Redirecionamento da rota anterior
+    │   └── students/
+    │       ├── layout.tsx               # Cabeçalho e estrutura compartilhada
+    │       ├── page.tsx                 # Listagem de estudantes
+    │       ├── loading.tsx              # Estado de carregamento
+    │       ├── error.tsx                # Estado de erro e nova tentativa
+    │       └── [studentId]/
+    │           ├── layout.tsx           # Link de volta para a listagem
+    │           └── page.tsx             # Detalhe do estudante
     ├── components/students/
     │   └── student-card.tsx             # Cartão de estudante
-    ├── lib/data/
-    │   ├── index.ts                     # Consultas simuladas
-    │   └── students.ts                  # Dados fictícios tipados
+    ├── lib/
+    │   ├── student-status.ts            # Rótulos exibidos para cada situação
+    │   ├── supabase/
+    │   │   ├── client.ts                # Cliente para componentes de navegador
+    │   │   ├── config.ts                # Configuração pública compartilhada
+    │   │   └── server.ts                # Cliente de servidor com cookies
+    │   └── data/
+    │       ├── index.ts                 # Consultas de leitura e mapeamento dos estudantes
+    │       └── students.ts              # Dados fictícios originais usados no seed
     └── types/
+        ├── database.types.ts            # Tipos gerados a partir do esquema Supabase
         └── domain.ts                    # Tipos do domínio
 ```
 
 ## Tecnologias
 
-Next.js 16.4.6 com App Router e Turbopack, React 19.3.1, TypeScript 7.0.2, Tailwind CSS 4.3.5, ESLint e Prettier. O pacote de compatibilidade com a API do TypeScript 6 atende a ferramentas como o ESLint.
+Next.js 16.4.6 com App Router e Turbopack, React 19.3.1, TypeScript 7.0.2, Tailwind CSS 4.3.5, Supabase CLI 3.6.0, ESLint e Prettier. O pacote de compatibilidade com a API do TypeScript 6 atende a ferramentas como o ESLint.

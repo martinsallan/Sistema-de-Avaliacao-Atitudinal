@@ -9,12 +9,16 @@
     "typecheck": "next typegen && node ./node_modules/typescript-native/bin/tsc --noEmit",
     "lint": "eslint",
     "format": "prettier --write src/app \"*.{json,mjs,ts}\"",
-    "format:check": "prettier --check src/app \"*.{json,mjs,ts}\""
+    "format:check": "prettier --check src/app \"*.{json,mjs,ts}\"",
+    "types": "temp=$(mktemp src/types/database.types.XXXXXX) && trap 'rm -f \"$temp\"' EXIT && supabase gen types typescript --local --schema public > \"$temp\" && prettier --write --parser typescript \"$temp\" && mv \"$temp\" src/types/database.types.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -26,6 +30,7 @@
     "eslint-config-prettier": "^10.0.0",
     "prettier": "^3.0.0",
     "prettier-plugin-tailwindcss": "^0.8.0",
+    "supabase": "3.6.0",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-native": "npm:typescript@7.0.2"

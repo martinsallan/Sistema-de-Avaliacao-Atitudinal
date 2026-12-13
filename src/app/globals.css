@@ -41,13 +41,46 @@ h1 {
   list-style: none;
 }
 
-.student-list article {
+main a {
+  text-underline-offset: 0.2em;
+  text-decoration: underline;
+}
+
+main :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+main button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.students-header {
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.students-back {
+  margin: 0 0 1rem;
+}
+
+.student-list .student-card {
+  display: block;
   height: 100%;
   padding: 1.25rem;
   border: 1px solid #cdd8d3;
   border-radius: 0.5rem;
   background: #fff;
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.student-card:hover h2 {
+  text-decoration: underline;
 }
 
 .student-list h2 {
@@ -62,10 +95,33 @@ h1 {
   margin: 0.75rem 0 0;
 }
 
-.student-list dt {
+.student-list dt,
+.student-details dt {
   font-weight: 600;
 }
 
-.student-list dd {
+.student-list dd,
+.student-details dd {
   margin: 0;
+}
+
+.student-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.student-details dd + dt {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .student-details {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .student-details dd + dt {
+    margin-top: 0;
+  }
 }

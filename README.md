@@ -13,31 +13,33 @@ A página `/students` consulta o Supabase e exibe 15 estudantes fictícios em ca
 
 ## Como executar
 
-O ambiente de referência usa **Node.js 24.19.0** e **npm 11.17.0**. Instale as dependências e copie o arquivo de exemplo.
-
-```sh
-npm install
-cp .env.example .env.local
-```
-
-Defina `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em `.env.local`. Use a URL e a chave publicável do ambiente escolhido. Para o Supabase local, obtenha os valores na saída de `npx supabase status`. Para o remoto, consulte o painel do projeto. Use apenas a chave publicável nessas variáveis.
-
-Rode `npm run dev` e abra [a listagem de estudantes](http://localhost:3000/students). A página inicial e o endereço anterior `/lab/students` direcionam para essa rota. Em uma cópia limpa do repositório, `npm ci` instala as versões registradas no arquivo de lock.
+O ambiente de referência usa **Node.js 24.19.0** e **npm 11.17.0**. Para executar com o banco local, deixe o Docker em execução. Para usar um banco hospedado, obtenha a URL e a chave publicável do projeto Supabase. A publicação requer acesso à Vercel.
 
 ### Banco local
 
-Com o Docker em execução e as dependências instaladas, inicie o Supabase e aplique a migração e o seed. O reset recria o banco Supabase local deste projeto.
+Na raiz do repositório, execute os mesmos comandos em Windows, macOS ou Linux.
 
 ```sh
-npx supabase start
-npx supabase db reset --local
+npm ci
+npm run setup:local
+npm run dev
+```
+
+No primeiro uso, o Supabase aplica a migração e carrega `supabase/seed.sql`. O comando cria `.env.local` com a URL e a chave publicável do banco local. Se já houver um `.env.local`, ele é preservado e a aplicação continua usando os valores desse arquivo. A configuração local fica fora do Git e dispensa conta ou chave do Supabase hospedado.
+
+Para recriar o banco local com a migração e os dados fictícios originais, rode o comando abaixo com o Supabase iniciado. Ele apaga as alterações feitas no banco local.
+
+```sh
+npm run db:reset
 ```
 
 No [Supabase Studio](http://localhost:54323), a tabela `public.students` deve conter 15 registros fictícios, sendo 11 ativos, 2 inativos e 2 transferidos.
 
-Após alterar o esquema, rode `npm run types` com o Supabase local em execução para atualizar `src/types/database.types.ts`.
+Após alterar o esquema, rode `npm run types` com o Supabase local em execução para atualizar `src/types/database.types.ts`. O arquivo anterior é preservado se a geração ou a formatação falhar. Use `npx supabase stop` quando terminar de usar o banco local.
 
 ### Banco remoto
+
+Depois de `npm ci`, crie `.env.local` a partir de `.env.example` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com os valores do projeto hospedado. Rode `npm run dev` para iniciar o Next.js localmente.
 
 O projeto didático está na organização `Avaliação Atitudinal`, na região de São Paulo. A migração inicial e o seed estão aplicados no projeto de referência `vfdvsegpkhiviikfuzgf`. [Abrir o projeto no painel do Supabase](https://supabase.com/dashboard/project/vfdvsegpkhiviikfuzgf)
 
@@ -53,6 +55,21 @@ npm run build
 ```
 
 O comando `npm run typecheck` gera os tipos de rota do Next.js e verifica o projeto com TypeScript 7. O build executa essa verificação antes de compilar. Depois do build, use `npm start` para executar a versão de produção.
+
+### Roteiro de validação
+
+1. Abra [a listagem de estudantes](http://localhost:3000/students) e confira os 15 cartões. A página inicial e `/lab/students` também direcionam para a lista.
+2. Abra um cartão. Confira a matrícula, a situação, o e-mail, os identificadores e as datas. Use **Voltar para estudantes** para retornar à lista.
+3. Abra [um identificador ausente](http://localhost:3000/students/00000000-0000-0000-0000-000000000000). A página personalizada deve exibir **Página não encontrada**.
+4. Com o banco local, rode `npx supabase stop` e recarregue a listagem para conferir a mensagem de erro. Rode `npm run setup:local` para reiniciar o banco e use **Tentar novamente**. Para observar o carregamento, abra a lista enquanto a consulta ainda está em andamento.
+
+### Publicação na Vercel
+
+1. Importe o repositório no painel da Vercel, selecione Next.js e deixe a raiz do repositório como diretório do projeto.
+2. Em **Settings → Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com os valores do Supabase hospedado. Selecione **Production**, **Preview** e **Development**. [Variáveis de ambiente na Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
+3. Faça o deploy ou gere um novo deploy se as variáveis foram adicionadas depois de uma publicação. Abra a URL pública e repita os três primeiros passos do roteiro com os dados hospedados.
+
+URL pública de produção pendente.
 
 ## Modelo do domínio
 
@@ -122,6 +139,8 @@ A interface cobre a consulta de estudantes fictícios gravados no Supabase. As o
 ├── package.json                         # Dependências e comandos npm
 ├── package-lock.json                    # Versões e integridade das dependências
 ├── postcss.config.mjs                   # Integração do Tailwind CSS
+├── scripts/
+│   └── supabase-local.mjs                # Preparação, reset local e geração portátil de tipos
 ├── tsconfig.json                        # Configuração TypeScript em modo estrito
 ├── public/
 │   ├── uml.png                          # Diagrama de classes

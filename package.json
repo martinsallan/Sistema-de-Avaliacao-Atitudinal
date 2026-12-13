@@ -10,7 +10,9 @@
     "lint": "eslint",
     "format": "prettier --write src/app \"*.{json,mjs,ts}\"",
     "format:check": "prettier --check src/app \"*.{json,mjs,ts}\"",
-    "types": "temp=$(mktemp src/types/database.types.XXXXXX) && trap 'rm -f \"$temp\"' EXIT && supabase gen types typescript --local --schema public > \"$temp\" && prettier --write --parser typescript \"$temp\" && mv \"$temp\" src/types/database.types.ts"
+    "setup:local": "node scripts/supabase-local.mjs setup",
+    "db:reset": "node scripts/supabase-local.mjs reset",
+    "types": "node scripts/supabase-local.mjs types"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

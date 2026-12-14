@@ -4,6 +4,8 @@ Aplicação web voltada à avaliação formativa no Ensino Básico. O modelo org
 
 A página `/students` consulta o Supabase e exibe 15 estudantes fictícios em cartões com nome, matrícula e situação. Cada cartão abre o registro completo do estudante.
 
+[Acessar a aplicação na Vercel](https://sistema-de-avaliacao-atitudinal.vercel.app)
+
 ## Integrantes
 
 - Allan Pinto Martins
@@ -65,11 +67,11 @@ O comando `npm run typecheck` gera os tipos de rota do Next.js e verifica o proj
 
 ### Publicação na Vercel
 
-1. Importe o repositório no painel da Vercel, selecione Next.js e deixe a raiz do repositório como diretório do projeto.
+1. A publicação atual foi feita pelo **Vercel Drop**, com um ZIP dos arquivos versionados do commit `5d4bec3`. O `package.json` fica na raiz do ZIP, e a Vercel detecta o framework Next.js. Para publicar uma nova versão, envie outro ZIP ao projeto existente ou conecte o repositório pelo painel da Vercel.
 2. Em **Settings → Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com os valores do Supabase hospedado. Selecione **Production**, **Preview** e **Development**. [Variáveis de ambiente na Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
 3. Faça o deploy ou gere um novo deploy se as variáveis foram adicionadas depois de uma publicação. Abra a URL pública e repita os três primeiros passos do roteiro com os dados hospedados.
 
-URL pública de produção pendente.
+URL pública de produção — [https://sistema-de-avaliacao-atitudinal.vercel.app](https://sistema-de-avaliacao-atitudinal.vercel.app).
 
 ## Modelo do domínio
 

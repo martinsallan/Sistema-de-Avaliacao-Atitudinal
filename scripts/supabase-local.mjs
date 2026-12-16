@@ -45,20 +45,24 @@ function supabase(args, { capture = false } = {}) {
   return result.stdout;
 }
 
-function setup() {
+function permitirCrudLocal() {
+  supabase([
+    "db",
+    "query",
+    "--local",
+    "grant insert, update, delete on table public.students to anon;",
+  ]);
+}
+
+function iniciarBancoLocal() {
   console.log(
     "Iniciando o Supabase local. O primeiro uso pode baixar imagens do Docker.",
   );
   supabase(["start", "--output-format", "json"], { capture: true });
+  permitirCrudLocal();
+}
 
-  const envPath = join(root, ".env.local");
-  if (existsSync(envPath)) {
-    console.log(
-      ".env.local já existe e foi preservado. Confira se ele aponta para o banco desejado.",
-    );
-    return;
-  }
-
+function obterAmbienteLocal() {
   const status = supabase(["status", "-o", "env"], { capture: true });
   const { API_URL: url, PUBLISHABLE_KEY: key } = parseEnv(status);
 
@@ -68,10 +72,31 @@ function setup() {
     );
   }
 
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: url,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
+  };
+}
+
+function setup() {
+  iniciarBancoLocal();
+
+  const envPath = join(root, ".env.local");
+  if (existsSync(envPath)) {
+    console.log(
+      ".env.local já existe e foi preservado. Confira se ele aponta para o banco desejado.",
+    );
+    return;
+  }
+
+  const ambiente = obterAmbienteLocal();
+
   try {
     writeFileSync(
       envPath,
-      `NEXT_PUBLIC_SUPABASE_URL=${url}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${key}\n`,
+      Object.entries(ambiente)
+        .map(([chave, valor]) => `${chave}=${valor}\n`)
+        .join(""),
       { flag: "wx" },
     );
   } catch (error) {
@@ -81,6 +106,29 @@ function setup() {
   }
 
   console.log(".env.local criado. Execute npm run dev para abrir a aplicação.");
+}
+
+function executarAplicacaoLocal() {
+  iniciarBancoLocal();
+  const next = require.resolve("next/dist/bin/next");
+  const resultado = spawnSync(
+    process.execPath,
+    [
+      next,
+      "dev",
+      "--turbopack",
+      "--hostname",
+      "127.0.0.1",
+      ...process.argv.slice(3),
+    ],
+    {
+      cwd: root,
+      stdio: "inherit",
+      env: { ...process.env, ...obterAmbienteLocal() },
+    },
+  );
+  if (resultado.error) throw resultado.error;
+  process.exitCode = resultado.status ?? 1;
 }
 
 async function generateTypes() {
@@ -116,15 +164,19 @@ try {
     case "setup":
       setup();
       break;
+    case "dev":
+      executarAplicacaoLocal();
+      break;
     case "reset":
       supabase(["db", "reset", "--local"]);
+      permitirCrudLocal();
       break;
     case "types":
       await generateTypes();
       break;
     default:
       throw new Error(
-        "Use npm run setup:local, npm run db:reset ou npm run types.",
+        "Use npm run dev:local, npm run setup:local, npm run db:reset ou npm run types.",
       );
   }
 } catch (error) {

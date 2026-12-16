@@ -1,12 +1,12 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { formatoUuid } from "@/lib/student-form";
 import type { Tables } from "@/types/database.types";
 import type { DataHoraUTC, Estudante, UUID } from "@/types/domain";
 
 const camposEstudante =
   "id, name, email, classroom_id, registration, status, created_at, updated_at";
-const formatoUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function mapearEstudante(registro: Tables<"students">): Estudante {
   const { status } = registro;

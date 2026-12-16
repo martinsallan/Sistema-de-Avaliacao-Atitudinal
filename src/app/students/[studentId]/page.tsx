@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { StudentStatus } from "@/components/students/student-status";
+import { buttonVariants } from "@/components/ui/button";
 import { getStudent } from "@/lib/data";
+import { podeGerenciarEstudantes } from "@/lib/supabase/local";
+import Loading from "../loading";
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
@@ -9,11 +13,19 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC",
 });
 
-export default async function StudentDetailsPage({
+export default function StudentDetailsPage(
+  props: PageProps<"/students/[studentId]">,
+) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <StudentDetailsContent {...props} />
+    </Suspense>
+  );
+}
+
+async function StudentDetailsContent({
   params,
-}: {
-  params: Promise<{ studentId: string }>;
-}) {
+}: PageProps<"/students/[studentId]">) {
   const { studentId } = await params;
   const student = await getStudent(studentId);
 
@@ -26,6 +38,25 @@ export default async function StudentDetailsPage({
       <h1 className="mb-6 text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl">
         {student.nome}
       </h1>
+      {podeGerenciarEstudantes() && (
+        <div className="mb-6 flex flex-wrap gap-3">
+          <Link
+            href={`/students/${student.id}/edit`}
+            className={buttonVariants()}
+          >
+            Editar estudante
+          </Link>
+          <Link
+            href={`/students/${student.id}/delete`}
+            className={buttonVariants({
+              variant: "secondary",
+              className: "border-danger text-danger hover:bg-soft-danger",
+            })}
+          >
+            Excluir estudante
+          </Link>
+        </div>
+      )}
       <dl className="grid gap-x-8 gap-y-5 rounded-card border border-line bg-surface p-5 sm:p-6 md:grid-cols-2">
         <StudentDetail label="Nome">{student.nome}</StudentDetail>
         <StudentDetail label="Matrícula">{student.matricula}</StudentDetail>

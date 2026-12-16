@@ -1,14 +1,34 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { StudentCard } from "@/components/students/student-card";
+import { buttonVariants } from "@/components/ui/button";
 import { listStudents } from "@/lib/data";
+import { podeGerenciarEstudantes } from "@/lib/supabase/local";
+import Loading from "./loading";
 
-export default async function StudentsPage() {
+export default function StudentsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <StudentsContent />
+    </Suspense>
+  );
+}
+
+async function StudentsContent() {
   const students = await listStudents();
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">
-        Estudantes
-      </h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          Estudantes
+        </h1>
+        {podeGerenciarEstudantes() && (
+          <Link href="/students/new" className={buttonVariants()}>
+            Cadastrar estudante
+          </Link>
+        )}
+      </div>
       {students.length === 0 ? (
         <p
           role="status"

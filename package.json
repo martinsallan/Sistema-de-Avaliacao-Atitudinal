@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:local": "node scripts/supabase-local.mjs dev",
     "build": "npm run typecheck && next build",
     "start": "next start",
     "typecheck": "next typegen && node ./node_modules/typescript-native/bin/tsc --noEmit",

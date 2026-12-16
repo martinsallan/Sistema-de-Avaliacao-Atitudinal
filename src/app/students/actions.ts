@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { formatoUuid, type EstadoFormulario } from "@/lib/student-form";
-import { podeGerenciarEstudantes } from "@/lib/supabase/local";
-import { createClient } from "@/lib/supabase/server";
+import { requireStudentAccess } from "@/lib/supabase/student-access";
 
 function lerCampo(formData: FormData, campo: string) {
   const valor = formData.get(campo);
@@ -16,7 +15,8 @@ export async function salvarEstudante(
   _estadoAnterior: EstadoFormulario,
   formData: FormData,
 ): Promise<EstadoFormulario> {
-  if (!podeGerenciarEstudantes() || (id !== null && !formatoUuid.test(id))) {
+  const supabase = await requireStudentAccess();
+  if (id !== null && !formatoUuid.test(id)) {
     notFound();
   }
 
@@ -52,7 +52,6 @@ export async function salvarEstudante(
     return { campo: "situacao", mensagem: "Selecione uma situação válida." };
   }
 
-  const supabase = await createClient();
   const estudantes = supabase.from("students");
   const campos = { name, email, registration, classroom_id, status };
   const consulta = id
@@ -81,11 +80,11 @@ export async function salvarEstudante(
 }
 
 export async function excluirEstudante(id: string): Promise<EstadoFormulario> {
-  if (!podeGerenciarEstudantes() || !formatoUuid.test(id)) {
+  const supabase = await requireStudentAccess();
+  if (!formatoUuid.test(id)) {
     notFound();
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("students")
     .delete()

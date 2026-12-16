@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StudentDeleteForm } from "@/components/students/student-delete-form";
 import { getStudent } from "@/lib/data";
-import { podeGerenciarEstudantes } from "@/lib/supabase/local";
 import Loading from "../../loading";
 
 export default function DeleteStudentPage(
@@ -18,8 +17,6 @@ export default function DeleteStudentPage(
 async function DeleteStudentContent({
   params,
 }: PageProps<"/students/[studentId]/delete">) {
-  if (!podeGerenciarEstudantes()) notFound();
-
   const { studentId } = await params;
   const student = await getStudent(studentId);
   if (!student) notFound();

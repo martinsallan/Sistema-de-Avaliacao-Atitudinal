@@ -1,8 +1,6 @@
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
+import { requireStudentAccess } from "@/lib/supabase/student-access";
 import { StudentForm } from "@/components/students/student-form";
-import { podeGerenciarEstudantes } from "@/lib/supabase/local";
 import Loading from "../loading";
 
 export default function NewStudentPage() {
@@ -14,8 +12,7 @@ export default function NewStudentPage() {
 }
 
 async function NewStudentContent() {
-  await connection();
-  if (!podeGerenciarEstudantes()) notFound();
+  await requireStudentAccess();
 
   return (
     <>

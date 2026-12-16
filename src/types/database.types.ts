@@ -9,6 +9,19 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      student_operators: {
+        Row: {
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          user_id: string;
+        };
+        Update: {
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       students: {
         Row: {
           classroom_id: string;
@@ -48,7 +61,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      can_manage_students: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
     };
     Enums: {
       [_ in never]: never;

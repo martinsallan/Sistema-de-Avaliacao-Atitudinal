@@ -4,7 +4,6 @@ import { Suspense, type ReactNode } from "react";
 import { StudentStatus } from "@/components/students/student-status";
 import { buttonVariants } from "@/components/ui/button";
 import { getStudent } from "@/lib/data";
-import { podeGerenciarEstudantes } from "@/lib/supabase/local";
 import Loading from "../loading";
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
@@ -38,25 +37,23 @@ async function StudentDetailsContent({
       <h1 className="mb-6 text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl">
         {student.nome}
       </h1>
-      {podeGerenciarEstudantes() && (
-        <div className="mb-6 flex flex-wrap gap-3">
-          <Link
-            href={`/students/${student.id}/edit`}
-            className={buttonVariants()}
-          >
-            Editar estudante
-          </Link>
-          <Link
-            href={`/students/${student.id}/delete`}
-            className={buttonVariants({
-              variant: "secondary",
-              className: "border-danger text-danger hover:bg-soft-danger",
-            })}
-          >
-            Excluir estudante
-          </Link>
-        </div>
-      )}
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Link
+          href={`/students/${student.id}/edit`}
+          className={buttonVariants()}
+        >
+          Editar estudante
+        </Link>
+        <Link
+          href={`/students/${student.id}/delete`}
+          className={buttonVariants({
+            variant: "secondary",
+            className: "border-danger text-danger hover:bg-soft-danger",
+          })}
+        >
+          Excluir estudante
+        </Link>
+      </div>
       <dl className="grid gap-x-8 gap-y-5 rounded-card border border-line bg-surface p-5 sm:p-6 md:grid-cols-2">
         <StudentDetail label="Nome">{student.nome}</StudentDetail>
         <StudentDetail label="Matrícula">{student.matricula}</StudentDetail>

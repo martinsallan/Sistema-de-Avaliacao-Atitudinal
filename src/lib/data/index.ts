@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createClient } from "@/lib/supabase/server";
+import { requireStudentAccess } from "@/lib/supabase/student-access";
 import { formatoUuid } from "@/lib/student-form";
 import type { Tables } from "@/types/database.types";
 import type { DataHoraUTC, Estudante, UUID } from "@/types/domain";
@@ -32,7 +32,7 @@ function mapearEstudante(registro: Tables<"students">): Estudante {
 }
 
 export async function listarEstudantes(): Promise<Estudante[]> {
-  const supabase = await createClient();
+  const supabase = await requireStudentAccess();
   const { data, error } = await supabase
     .from("students")
     .select(camposEstudante)
@@ -50,11 +50,11 @@ export async function listarEstudantes(): Promise<Estudante[]> {
 export async function buscarEstudantePorId(
   id: UUID,
 ): Promise<Estudante | null> {
+  const supabase = await requireStudentAccess();
   if (!formatoUuid.test(id)) {
     return null;
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("students")
     .select(camposEstudante)

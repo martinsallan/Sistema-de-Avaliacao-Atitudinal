@@ -45,21 +45,12 @@ function supabase(args, { capture = false } = {}) {
   return result.stdout;
 }
 
-function permitirCrudLocal() {
-  supabase([
-    "db",
-    "query",
-    "--local",
-    "grant insert, update, delete on table public.students to anon;",
-  ]);
-}
-
 function iniciarBancoLocal() {
   console.log(
     "Iniciando o Supabase local. O primeiro uso pode baixar imagens do Docker.",
   );
   supabase(["start", "--output-format", "json"], { capture: true });
-  permitirCrudLocal();
+  supabase(["migration", "up", "--local"]);
 }
 
 function obterAmbienteLocal() {
@@ -169,7 +160,6 @@ try {
       break;
     case "reset":
       supabase(["db", "reset", "--local"]);
-      permitirCrudLocal();
       break;
     case "types":
       await generateTypes();

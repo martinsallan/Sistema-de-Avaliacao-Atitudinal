@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { StudentCard } from "@/components/students/student-card";
 import { buttonVariants } from "@/components/ui/button";
 import { listStudents } from "@/lib/data";
-import { podeGerenciarEstudantes } from "@/lib/supabase/local";
 import Loading from "./loading";
 
 export default function StudentsPage() {
@@ -23,11 +22,9 @@ async function StudentsContent() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Estudantes
         </h1>
-        {podeGerenciarEstudantes() && (
-          <Link href="/students/new" className={buttonVariants()}>
-            Cadastrar estudante
-          </Link>
-        )}
+        <Link href="/students/new" className={buttonVariants()}>
+          Cadastrar estudante
+        </Link>
       </div>
       {students.length === 0 ? (
         <p
